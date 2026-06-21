@@ -7,6 +7,8 @@ import type {
   IdentityCard,
   UserProfile,
   PackedItem,
+  StoryReaction,
+  EmotionTag,
 } from '@/types'
 import { cityStories as initialCityStories } from '@/data/cityStories'
 
@@ -17,6 +19,7 @@ interface AppState {
   currentPackingItems: PackedItem[]
   cityStories: CityStory[]
   identityCards: IdentityCard[]
+  storyReactions: StoryReaction[]
   setProfile: (profile: UserProfile) => void
   addArchive: (archive: StreetArchive) => void
   removeArchive: (id: string) => void
@@ -24,6 +27,9 @@ interface AppState {
   setCurrentPackingItems: (items: PackedItem[]) => void
   unlockStory: (storyId: string) => void
   addIdentityCard: (card: IdentityCard) => void
+  addStoryReaction: (storyId: string, emotions: EmotionTag[], reflection: string) => void
+  updateStoryReaction: (reactionId: string, emotions: EmotionTag[], reflection: string) => void
+  removeStoryReaction: (reactionId: string) => void
 }
 
 export const useAppStore = create<AppState>()(
@@ -38,6 +44,7 @@ export const useAppStore = create<AppState>()(
       currentPackingItems: [],
       cityStories: initialCityStories,
       identityCards: [],
+      storyReactions: [],
       setProfile: (profile) => set({ profile }),
       addArchive: (archive) =>
         set((state) => ({ archives: [archive, ...state.archives] })),
@@ -54,6 +61,29 @@ export const useAppStore = create<AppState>()(
         })),
       addIdentityCard: (card) =>
         set((state) => ({ identityCards: [card, ...state.identityCards] })),
+      addStoryReaction: (storyId, emotions, reflection) =>
+        set((state) => ({
+          storyReactions: [
+            {
+              id: `reaction-${Date.now()}`,
+              storyId,
+              emotions,
+              reflection,
+              createdAt: Date.now(),
+            },
+            ...state.storyReactions,
+          ],
+        })),
+      updateStoryReaction: (reactionId, emotions, reflection) =>
+        set((state) => ({
+          storyReactions: state.storyReactions.map((r) =>
+            r.id === reactionId ? { ...r, emotions, reflection } : r,
+          ),
+        })),
+      removeStoryReaction: (reactionId) =>
+        set((state) => ({
+          storyReactions: state.storyReactions.filter((r) => r.id !== reactionId),
+        })),
     }),
     {
       name: 'street-museum-storage',

@@ -65,6 +65,25 @@ export interface CityStory {
   location: string
   content: string
   unlocked: boolean
+  tags: string[]
+}
+
+export type EmotionTag =
+  | '感动'
+  | '温暖'
+  | '心酸'
+  | '励志'
+  | '共鸣'
+  | '怀念'
+  | '期待'
+  | '苦涩'
+
+export interface StoryReaction {
+  id: string
+  storyId: string
+  emotions: EmotionTag[]
+  reflection: string
+  createdAt: number
 }
 
 export type FragmentCategory = '教育' | '家庭' | '迁徙' | '兴趣' | '友情' | '挑战'
